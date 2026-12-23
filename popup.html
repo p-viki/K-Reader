@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>
+  document.documentElement.dataset.theme = localStorage.getItem("k-reader-theme") || "auto";
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --text: #222222;
+    --surface: #f4f5f7;
+    --border: #d0d3d9;
+    --hover: #f0f2f5;
+    --muted: #888888;
+    --accent: #5b7cfa;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1e1f22;
+    --text: #d7dae0;
+    --surface: #2a2c31;
+    --border: #3a3d44;
+    --hover: #33363c;
+    --muted: #8b909a;
+    --accent: #7c96ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #1e1f22;
+      --text: #d7dae0;
+      --surface: #2a2c31;
+      --border: #3a3d44;
+      --hover: #33363c;
+      --muted: #8b909a;
+      --accent: #7c96ff;
+    }
+  }
+  body { width: 280px; margin: 0; padding: 14px; font: 13px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  h1 { margin: 0 0 8px; font-size: 15px; }
+  #status { padding: 8px; margin-bottom: 10px; border-radius: 6px; border-left: 3px solid var(--accent); background: var(--surface); word-break: break-all; }
+  ul { margin: 0 0 10px; padding: 0; list-style: none; max-height: 190px; overflow-y: auto; }
+  li button { display: block; width: 100%; margin-bottom: 4px; text-align: left; }
+  .row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  button, input, select { flex: 1; min-width: 0; padding: 6px 8px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
+  button { cursor: pointer; }
+  button:hover { background: var(--hover); border-color: var(--accent); }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .check { gap: 8px; color: var(--text); }
+  .check input { flex: none; width: auto; padding: 0; border: none; accent-color: var(--accent); }
+  .theme label { flex: none; color: var(--muted); }
+  .tip { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>K-Reader 控制台阅读器</h1>
+<div id="status">加载中…</div>
+<ul id="list"></ul>
+<div class="row">
+  <button id="prev">← 上一页</button>
+  <button id="next">下一页 →</button>
+</div>
+<div class="row">
+  <input id="page" type="number" min="1" placeholder="页码">
+  <button id="go">跳转</button>
+</div>
+<div class="row">
+  <button id="file">选择其他文件…</button>
+  <input id="input" type="file" accept=".epub,.txt" hidden>
+</div>
+<div class="row">
+  <button id="clear">清屏</button>
+</div>
+<label class="row check">
+  <input id="line" type="checkbox" checked>
+  逐行模式（每按一次输出下一段）
+</label>
+<div class="row theme">
+  <label for="theme">主题</label>
+  <select id="theme">
+    <option value="auto">跟随系统</option>
+    <option value="light">日间</option>
+    <option value="dark">夜间</option>
+  </select>
+</div>
+<p class="tip">书名取自扩展目录下的 books 文件夹，EPUB 优先。打开 F12 控制台阅读，Alt + A/Q 翻页，Alt + S/W 切章，清屏点按钮。</p>
+<script src="book.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{
+  "manifest_version": 3,
+  "name": "K-Reader 控制台阅读器",
+  "version": "1.0.0",
+  "description": "在浏览器控制台中阅读电子书，内容折叠显示，支持 Alt + Shift + ←/→ 翻页",
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "next": {
+      "suggested_key": {
+        "default": "Alt+A"
+      },
+      "description": "下一页 / 下一行"
+    },
+    "prev": {
+      "suggested_key": {
+        "default": "Alt+Q"
+      },
+      "description": "上一页 / 上一行"
+    },
+    "nextChapter": {
+      "suggested_key": {
+        "default": "Alt+S"
+      },
+      "description": "下一章"
+    },
+    "prevChapter": {
+      "suggested_key": {
+        "default": "Alt+W"
+      },
+      "description": "上一章"
+    },
+    "clear": {
+      "description": "清除前面显示的文字（可在 chrome://extensions/shortcuts 绑定）"
+    }
+  },
+  "action": {
+    "default_title": "K-Reader",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "reader.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
