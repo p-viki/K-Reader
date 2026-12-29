@@ -39,6 +39,9 @@
     },
     "clear": {
       "description": "清除前面显示的文字（可在 chrome://extensions/shortcuts 绑定）"
+    },
+    "toggleOverlay": {
+      "description": "显示 / 隐藏悬浮窗（可在 chrome://extensions/shortcuts 绑定）"
     }
   },
   "action": {

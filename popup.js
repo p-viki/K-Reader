@@ -14,7 +14,17 @@ async function send(msg) {
   }
   const chapter = res.chapters > 1 && res.chapterTitle ? ` · ${res.chapterTitle}` : "";
   show(res.total ? `${res.title}${chapter} · 第 ${res.page} / ${res.total} ${res.lineMode ? "行" : "页"}` : "未加载书籍");
+  const display = res.display || "element";
+  $("display").value = display;
+  $("lineRow").hidden = display !== "console";
+  $("elementSettings").hidden = display !== "element";
+  $("floatSettings").hidden = display !== "float";
   $("line").checked = !!res.lineMode;
+  $("pick").hidden = display !== "element";
+  if (res.fontSize) $("fontSize").value = res.fontSize;
+  if (res.color) $("color").value = res.color;
+  if (res.lines) $("lines").value = res.lines;
+  if (res.chars) $("chars").value = res.chars;
 }
 
 async function load(file) {
@@ -72,8 +82,37 @@ $("next").onclick = () => send({ type: "next" });
 $("go").onclick = () => send({ type: "go", page: Number($("page").value) });
 $("file").onclick = () => $("input").click();
 $("clear").onclick = () => send({ type: "clear" });
+$("guide").onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("guide.html") });
 $("input").onchange = (e) => e.target.files[0] && load(e.target.files[0]);
 $("line").onchange = (e) => send({ type: "setLineMode", value: e.target.checked });
+$("display").onchange = (e) => send({ type: "setDisplay", value: e.target.value });
+$("pick").onclick = () => send({ type: "pickElement" });
+
+const PREFS_KEY = "k-reader:prefs";
+
+function savePrefs() {
+  const fontSize = Math.min(72, Math.max(10, Number($("fontSize").value) || 18));
+  const lines = Math.min(10, Math.max(1, Number($("lines").value) || 2));
+  const chars = Math.min(2000, Math.max(1, Number($("chars").value) || 100));
+  const color = $("color").value || "#ffffff";
+  chrome.storage.local.get(PREFS_KEY).then((all) => {
+    chrome.storage.local.set({ [PREFS_KEY]: { ...(all[PREFS_KEY] || {}), fontSize, lines, chars, color } });
+  });
+}
+
+$("fontSize").onchange = savePrefs;
+$("color").onchange = savePrefs;
+$("lines").onchange = savePrefs;
+$("chars").onchange = savePrefs;
+
+chrome.storage.local.get(PREFS_KEY).then((all) => {
+  const prefs = all[PREFS_KEY];
+  if (!prefs) return;
+  if (prefs.fontSize) $("fontSize").value = prefs.fontSize;
+  if (prefs.color) $("color").value = prefs.color;
+  if (prefs.lines) $("lines").value = prefs.lines;
+  if (prefs.chars) $("chars").value = prefs.chars;
+});
 
 const theme = $("theme");
 theme.value = localStorage.getItem("k-reader-theme") || "auto";

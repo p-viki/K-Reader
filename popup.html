@@ -38,31 +38,50 @@
       --accent: #7c96ff;
     }
   }
-  body { width: 280px; margin: 0; padding: 14px; font: 13px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
-  h1 { margin: 0 0 8px; font-size: 15px; }
+  body { width: 280px; margin: 0; padding: 14px; font: 13px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); position: relative; }
+  h1 { margin: 0 0 8px; font-size: 15px; padding-right: 36px; }
   #status { padding: 8px; margin-bottom: 10px; border-radius: 6px; border-left: 3px solid var(--accent); background: var(--surface); word-break: break-all; }
   ul { margin: 0 0 10px; padding: 0; list-style: none; max-height: 190px; overflow-y: auto; }
   li button { display: block; width: 100%; margin-bottom: 4px; text-align: left; }
   .row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
   button, input, select { flex: 1; min-width: 0; padding: 6px 8px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
   button { cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
   button:hover { background: var(--hover); border-color: var(--accent); }
+  .help-btn { position: fixed; top: 10px; right: 10px; z-index: 10; flex: none; width: 28px; height: 28px; padding: 0;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--muted); background: var(--surface); }
+  .help-btn:hover { color: var(--accent); }
   input:focus, select:focus { outline: none; border-color: var(--accent); }
   .check { gap: 8px; color: var(--text); }
   .check input { flex: none; width: auto; padding: 0; border: none; accent-color: var(--accent); }
   .theme label { flex: none; color: var(--muted); }
+  input[type="color"] { flex: none; width: 40px; padding: 2px; height: 30px; }
+  [hidden] { display: none !important; }
+  .icon-btn { flex: none; width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+  .icon-btn svg { pointer-events: none; }
+  .icon-btn::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); right: 0; white-space: nowrap;
+    padding: 3px 8px; border-radius: 6px; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,.12); font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 20; }
+  .icon-btn:hover::after { opacity: 1; }
+  .nav-row { gap: 4px; }
+  .nav-row button, .nav-row input { flex: none; padding: 6px 4px; font-size: 12px; white-space: nowrap; }
+  .nav-row input { flex: 1; min-width: 0; text-align: center; }
   .tip { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
 </style>
 </head>
 <body>
 <h1>K-Reader 控制台阅读器</h1>
+<button id="guide" class="help-btn" title="功能指引" aria-label="功能指引">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+    <path d="M9.2 9a2.8 2.8 0 1 1 4.6 2.1c-1 .8-1.8 1.4-1.8 2.6"/>
+    <circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/>
+  </svg>
+</button>
 <div id="status">加载中…</div>
 <ul id="list"></ul>
-<div class="row">
+<div class="row nav-row">
   <button id="prev">← 上一页</button>
   <button id="next">下一页 →</button>
-</div>
-<div class="row">
   <input id="page" type="number" min="1" placeholder="页码">
   <button id="go">跳转</button>
 </div>
@@ -73,10 +92,41 @@
 <div class="row">
   <button id="clear">清屏</button>
 </div>
-<label class="row check">
+<div class="row theme">
+  <label for="display">显示</label>
+  <select id="display">
+    <option value="element" selected>网页元素</option>
+    <option value="console">控制台</option>
+    <option value="float">悬浮窗</option>
+  </select>
+  <button id="pick" class="icon-btn" data-tip="重新选择元素" title="重新选择元素" aria-label="重新选择元素">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3l14 7-6 1.8L11 19 5 3z"/></svg>
+  </button>
+</div>
+<label class="row check" id="lineRow" hidden>
   <input id="line" type="checkbox" checked>
   逐行模式（每按一次输出下一段）
 </label>
+<div id="elementSettings">
+  <div class="row theme">
+    <label for="chars">字数</label>
+    <input id="chars" type="number" min="1" max="2000" step="10" value="100">
+    <label for="chars">网页元素每步字数</label>
+  </div>
+</div>
+<div id="floatSettings" hidden>
+  <div class="row theme">
+    <label for="fontSize">字号</label>
+    <input id="fontSize" type="number" min="10" max="72" step="1" value="18">
+    <label for="color">颜色</label>
+    <input id="color" type="color" value="#ffffff">
+  </div>
+  <div class="row theme">
+    <label for="lines">行数</label>
+    <input id="lines" type="number" min="1" max="10" step="1" value="2">
+    <label for="lines">悬浮每屏行数</label>
+  </div>
+</div>
 <div class="row theme">
   <label for="theme">主题</label>
   <select id="theme">
@@ -85,7 +135,7 @@
     <option value="dark">夜间</option>
   </select>
 </div>
-<p class="tip">书名取自扩展目录下的 books 文件夹，EPUB 优先。打开 F12 控制台阅读，Alt + A/Q 翻页，Alt + S/W 切章，清屏点按钮。</p>
+<p class="tip">书名取自扩展目录下的 books 文件夹，EPUB 优先。支持控制台、悬浮窗和网页元素三种显示方式，Alt + A/Q 翻页，Alt + S/W 切章，Alt + V 显隐悬浮窗。</p>
 <script src="book.js"></script>
 <script src="popup.js"></script>
 </body>

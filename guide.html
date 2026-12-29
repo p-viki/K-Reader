@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-Reader 功能指引</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --text: #222;
+    --muted: #777;
+    --border: #e2e5ea;
+    --accent: #5b7cfa;
+    --accent-soft: #eef2ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #18191c;
+      --card: #23252a;
+      --text: #e3e5e9;
+      --muted: #9a9fa8;
+      --border: #34373e;
+      --accent: #7c96ff;
+      --accent-soft: #2b3355;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 16px 48px; background: var(--bg); color: var(--text);
+    font: 15px/1.75 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 26px; }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 10px;
+    display: flex; gap: 14px; align-items: flex-start; box-shadow: 0 4px 16px rgba(0,0,0,.04); }
+  .num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; margin-top: 2px; }
+  h2 { margin: 0 0 4px; font-size: 16px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .card b { color: var(--text); font-weight: 600; }
+  .step-arrow { flex: none; color: var(--accent); font-size: 24px; line-height: 1; margin-top: 2px; }
+
+  .connector { display: flex; justify-content: center; height: 34px; }
+  .connector .down { color: var(--accent); font-size: 22px; line-height: 1;
+    animation: nudgeDown 1.1s ease-in-out infinite; }
+  @keyframes nudgeDown {
+    0%, 100% { transform: translateY(-2px); opacity: .35; }
+    50% { transform: translateY(6px); opacity: 1; }
+  }
+  .arrow-ur { display: inline-block; animation: nudgeUR 1.2s ease-in-out infinite; }
+  @keyframes nudgeUR {
+    0%, 100% { transform: translate(0, 0); opacity: .45; }
+    50% { transform: translate(6px, -6px); opacity: 1; }
+  }
+  .arrow-r { display: inline-block; animation: nudgeR 1.1s ease-in-out infinite; }
+  @keyframes nudgeR {
+    0%, 100% { transform: translateX(0); opacity: .45; }
+    50% { transform: translateX(6px); opacity: 1; }
+  }
+  .pulse { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
+    margin: 0 4px; vertical-align: middle; animation: pulse 1.3s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(.7); opacity: .35; }
+    50% { transform: scale(1.15); opacity: 1; }
+  }
+
+  .mock-browser { margin-top: 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg); }
+  .mock-top { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--card); border-bottom: 1px solid var(--border); }
+  .mock-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+  .mock-url { flex: 1; height: 16px; border-radius: 8px; background: var(--bg); }
+  .mock-ext { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; position: relative; }
+  .mock-ext::after { content: ""; position: absolute; inset: -4px; border: 2px solid var(--accent); border-radius: 9px; opacity: .35;
+    animation: ring 1.4s ease-out infinite; }
+  @keyframes ring {
+    0% { transform: scale(.8); opacity: .6; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+  .mock-caption { padding: 6px 10px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    font-size: 12px; font-weight: 600; margin: 0 2px; }
+  kbd { padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; background: var(--bg);
+    font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--text); }
+
+  footer { text-align: center; margin-top: 22px; }
+  button { padding: 9px 26px; font: inherit; color: #fff; background: var(--accent); border: none; border-radius: 8px; cursor: pointer; }
+  button:hover { filter: brightness(1.06); }
+  .note { margin-top: 10px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>K-Reader 功能指引</h1>
+    <p>在浏览器里用扩展读书：网页元素、悬浮歌词、控制台三种显示方式</p>
+  </header>
+
+  <section class="card">
+    <div class="num">1</div>
+    <div style="flex:1">
+      <h2>打开扩展弹窗 <span class="step-arrow arrow-ur" aria-hidden="true">↗</span></h2>
+      <p>点击浏览器右上角工具栏的 <b>K-Reader 图标</b> 打开弹窗；看不到图标时，点工具栏的拼图「扩展程序」菜单把它固定出来。</p>
+      <div class="mock-browser">
+        <div class="mock-top">
+          <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+          <span class="mock-url"></span>
+          <span class="mock-ext">K</span>
+        </div>
+        <div class="mock-caption"><span class="pulse"></span>点击这里的 K 图标打开弹窗</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="connector"><span class="down" aria-hidden="true">↓</span></div>
+
+  <section class="card">
+    <div class="num">2</div>
+    <div>
+      <h2>选择书籍和显示方式</h2>
+      <p>在弹窗列表点一本书加载。打开 <b>「显示」</b><span class="arrow-r" aria-hidden="true">➜</span> 可选：</p>
+      <p>
+        <span class="pill">网页元素（默认）</span> 点选页面任意元素，正文直接写进该元素，保持原页面样式，适合嵌入到自己的页面；
+        <span class="pill">悬浮窗</span> 透明歌词效果，可拖动、滚轮调宽高、<kbd>Alt</kbd>+<kbd>V</kbd> 显隐；
+        <span class="pill">控制台</span> 输出到 F12 控制台。
+      </p>
+    </div>
+  </section>
+
+  <div class="connector"><span class="down" aria-hidden="true">↓</span></div>
+
+  <section class="card">
+    <div class="num">3</div>
+    <div>
+      <h2>按需调整显示参数</h2>
+      <p>网页元素 / 悬浮窗模式<b>只支持逐行模式</b>。网页元素模式可在弹窗设置「字数」（每次输出多少字），并可随时点「重新选择元素」换一个页面元素；悬浮窗可设置字号、颜色、每屏行数。</p>
+    </div>
+  </section>
+
+  <div class="connector"><span class="down" aria-hidden="true">↓</span></div>
+
+  <section class="card">
+    <div class="num">4</div>
+    <div>
+      <h2>用快捷键翻页</h2>
+      <p><kbd>Alt</kbd>+<kbd>A</kbd> 下一行 / 下一页　<kbd>Alt</kbd>+<kbd>Q</kbd> 上一行 / 上一页　<kbd>Alt</kbd>+<kbd>S</kbd> 下一章　<kbd>Alt</kbd>+<kbd>W</kbd> 上一章</p>
+      <p>阅读进度会自动保存并跨标签页同步，关闭浏览器后重新打开同一本书会从上次位置继续。</p>
+    </div>
+  </section>
+
+  <footer>
+    <button id="close">开始使用</button>
+    <div class="note">之后可随时在弹窗底部点「功能指引」再次查看本页</div>
+  </footer>
+</div>
+<script src="guide.js"></script>
+</body>
+</html>
